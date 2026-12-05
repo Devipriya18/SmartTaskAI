@@ -2,21 +2,117 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 
+import {
+  getTasks,
+  addTask as createTask,
+  updateTask,
+  deleteTask as removeTask,
+  analyzeTask as analyzeWithAI,
+} from "./api";
+
 function App() {
   const [task, setTask] = useState("");
   const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState("Medium");
+  const [priority, setPriority] = useState("medium");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
-  const [tasks, setTasks] = useState(() => {
-    const savedTasks = localStorage.getItem("smartTasks");
-    return savedTasks ? JSON.parse(savedTasks) : [];
-  });
+  const [tasks, setTasks] = useState([]);
+  const [aiResult, setAiResult] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // Load tasks from backend
+  const loadTasks = async () => {
+    try {
+      setError("");
+      const data = await getTasks();
+      setTasks(data);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   useEffect(() => {
-    localStorage.setItem("smartTasks", JSON.stringify(tasks));
-  }, [tasks]);
+    loadTasks();
+  }, []);
+
+  // Add task
+  const handleAddTask = async () => {
+    if (!task.trim()) {
+      alert("Please enter a task!");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      await createTask({
+        title: task.trim(),
+        description: "",
+        priority: priority,
+        status: "pending",
+      });
+
+      setTask("");
+      await loadTasks();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Analyze task using Gemini AI
+  const handleAnalyzeTask = async () => {
+    if (!description.trim()) {
+      alert("Please describe your work first!");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+      setAiResult("");
+
+      const data = await analyzeWithAI(description);
+      setAiResult(data.result || data.error || "No result received");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Delete task
+  const handleDeleteTask = async (id) => {
+    try {
+      setError("");
+      await removeTask(id);
+      await loadTasks();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  // Complete task
+  const handleCompleteTask = async (item) => {
+    try {
+      setError("");
+
+      await updateTask(item._id, {
+        title: item.title,
+        description: item.description || "",
+        priority: item.priority,
+        status: "completed",
+      });
+
+      await loadTasks();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   const filteredTasks = tasks.filter((item) => {
     const matchesSearch = item.title
@@ -24,63 +120,19 @@ function App() {
       .includes(search.toLowerCase());
 
     const matchesFilter =
-      filter === "All" || item.status === filter;
+      filter === "All" ||
+      item.status === filter.toLowerCase();
 
     return matchesSearch && matchesFilter;
   });
 
-  const addTask = () => {
-    if (!task.trim()) {
-      alert("Please enter a task!");
-      return;
-    }
+  const pendingCount = tasks.filter(
+    (item) => item.status === "pending"
+  ).length;
 
-    const newTask = {
-      id: Date.now(),
-      title: task,
-      priority: priority,
-      status: "Pending",
-    };
-
-    setTasks((prev) => [...prev, newTask]);
-    setTask("");
-  };
-
-  const analyzeTask = () => {
-    if (!description.trim()) {
-      alert("Please describe your work first!");
-      return;
-    }
-
-    const generatedTasks = description
-      .split(/[.!?]/)
-      .map((item) => item.trim())
-      .filter((item) => item.length > 0);
-
-    const newTasks = generatedTasks.map((item, index) => ({
-      id: Date.now() + index,
-      title: item,
-      priority: "Medium",
-      status: "Pending",
-    }));
-
-    setTasks((prev) => [...prev, ...newTasks]);
-    setDescription("");
-  };
-
-  const deleteTask = (id) => {
-    setTasks((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const completeTask = (id) => {
-    setTasks((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: "Completed" }
-          : item
-      )
-    );
-  };
+  const completedCount = tasks.filter(
+    (item) => item.status === "completed"
+  ).length;
 
   return (
     <div className="app">
@@ -92,8 +144,16 @@ function App() {
       <main className="container">
         <section className="welcome">
           <h2>Welcome to SmartTask AI 👋</h2>
-          <p>Organize your work and manage your daily tasks easily.</p>
+          <p>
+            Organize your work and manage your daily tasks easily.
+          </p>
         </section>
+
+        {error && (
+          <p className="empty">
+            Error: {error}
+          </p>
+        )}
 
         <section className="task-input">
           <h2>Describe Your Work</h2>
@@ -104,9 +164,16 @@ function App() {
             onChange={(e) => setDescription(e.target.value)}
           />
 
-          <button onClick={analyzeTask}>
-            Analyze Task
+          <button onClick={handleAnalyzeTask} disabled={loading}>
+            {loading ? "Please wait..." : "Analyze Task"}
           </button>
+
+          {aiResult && (
+            <div className="ai-result">
+              <h3>AI Analysis Result</h3>
+              <p>{aiResult}</p>
+            </div>
+          )}
         </section>
 
         <section className="task-input">
@@ -123,12 +190,12 @@ function App() {
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
           >
-            <option value="High">High Priority</option>
-            <option value="Medium">Medium Priority</option>
-            <option value="Low">Low Priority</option>
+            <option value="high">High Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="low">Low Priority</option>
           </select>
 
-          <button onClick={addTask}>
+          <button onClick={handleAddTask} disabled={loading}>
             Add Task
           </button>
         </section>
@@ -141,12 +208,12 @@ function App() {
 
           <div className="card">
             <h3>Pending Tasks</h3>
-            <p>{tasks.filter((t) => t.status === "Pending").length}</p>
+            <p>{pendingCount}</p>
           </div>
 
           <div className="card">
             <h3>Completed Tasks</h3>
-            <p>{tasks.filter((t) => t.status === "Completed").length}</p>
+            <p>{completedCount}</p>
           </div>
         </section>
 
@@ -173,29 +240,33 @@ function App() {
             <p className="empty">No matching tasks found.</p>
           ) : (
             filteredTasks.map((item) => (
-              <div className="task-item" key={item.id}>
+              <div className="task-item" key={item._id}>
                 <div>
                   <h3>{item.title}</h3>
 
-                  <p>{item.status}</p>
+                  <p>
+                    {item.status.replace("_", " ")}
+                  </p>
 
                   <span
-                    className={`priority-badge priority-${item.priority.toLowerCase()}`}
+                    className={`priority-badge priority-${item.priority}`}
                   >
                     {item.priority} Priority
                   </span>
                 </div>
 
                 <div className="actions">
-                  {item.status === "Pending" && (
-                    <button onClick={() => completeTask(item.id)}>
+                  {item.status !== "completed" && (
+                    <button
+                      onClick={() => handleCompleteTask(item)}
+                    >
                       Complete
                     </button>
                   )}
 
                   <button
                     className="delete"
-                    onClick={() => deleteTask(item.id)}
+                    onClick={() => handleDeleteTask(item._id)}
                   >
                     Delete
                   </button>
