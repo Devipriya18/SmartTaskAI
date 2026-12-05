@@ -1,0 +1,285 @@
+/* GENERAL RESET */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* BODY */
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5fb;
+  color: #20243a;
+}
+
+/* HEADER */
+.header {
+  background: #252b55;
+  color: white;
+  padding: 28px 8%;
+}
+
+.header h1 {
+  font-size: 30px;
+}
+
+.header p {
+  margin-top: 8px;
+  color: #d6dcff;
+}
+
+/* MAIN CONTAINER */
+.container {
+  max-width: 1050px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+/* SECTIONS */
+.welcome,
+.task-input,
+.task-list {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 15px #0000000c;
+}
+
+.welcome p {
+  margin-top: 10px;
+  color: #777;
+}
+
+/* INPUT FIELDS */
+.task-input input,
+.task-input textarea,
+.task-input select {
+  width: 100%;
+  padding: 13px;
+  margin-top: 18px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+}
+
+.task-input textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* BUTTONS */
+button {
+  background: #515bd4;
+  color: white;
+  border: none;
+  padding: 13px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 8px;
+  transition: 0.3s ease;
+}
+
+button:hover {
+  background: #353fae;
+}
+
+/* DASHBOARD */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 3px 15px #0000000c;
+}
+
+.card p {
+  font-size: 30px;
+  color: #515bd4;
+  margin-top: 12px;
+}
+
+/* SEARCH AND FILTER */
+.task-list input {
+  width: 70%;
+  padding: 13px;
+  margin: 18px 10px 18px 0;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.task-list select {
+  width: 25%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+  cursor: pointer;
+}
+
+/* TASK CARDS */
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  margin-top: 15px;
+  background: #ffffff;
+  border: 1px solid #e5e7f5;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.task-item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.task-item h3 {
+  color: #252b55;
+  font-size: 18px;
+}
+
+.task-item p {
+  color: #777;
+  margin-top: 6px;
+}
+
+/* TASK ACTIONS */
+.task-item .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.delete {
+  background: #e74c3c;
+}
+
+.delete:hover {
+  background: #c0392b;
+}
+
+/* PRIORITY BADGES */
+.priority-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.priority-high {
+  background: #ffe0e0;
+  color: #d63031;
+}
+
+.priority-medium {
+  background: #fff0cc;
+  color: #b77900;
+}
+
+.priority-low {
+  background: #d9f7e5;
+  color: #168447;
+}
+
+/* EMPTY MESSAGE */
+.empty {
+  color: #888;
+  margin-top: 15px;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+  .header {
+    padding: 22px 5%;
+  }
+
+  .container {
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .task-input input,
+  .task-input textarea,
+  .task-input select,
+  .task-list input,
+  .task-list select {
+    width: 100%;
+    margin: 10px 0;
+  }
+
+  .task-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .task-item .actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .header h1 {
+    font-size: 24px;
+  }
+
+  .welcome,
+  .task-input,
+  .task-list {
+    padding: 18px;
+  }
+
+  button {
+    padding: 11px 14px;
+  }
+}
+
+/* Fix long text overflow in task cards */
+
+.task-item {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.task-item>div:first-child {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.task-item h3,
+.task-item p {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.task-item .actions {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .task-item .actions {
+    flex-shrink: 1;
+  }
+}
