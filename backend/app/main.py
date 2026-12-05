@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 
 from app.database import check_database_connection
 from app.routes.tasks import router as tasks_router
+from app.routes.ai import router as ai_router
 
 app = FastAPI(
     title="SmartTaskAI API",
@@ -44,3 +45,4 @@ app.include_router(
     prefix="/api/tasks",
     tags=["Tasks"]
 )
+app.include_router(ai_router, prefix="/api")
